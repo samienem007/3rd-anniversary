@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Happy 3rd Anniversary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#09050a">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=Space+Grotesk:wght@400;600&display=swap">
+    <style>
+        :root {
+            --bg: #09050a;
+            --ink: #fbe9f0;
+            --dim: #b98aa0;
+            --rose: #ff7aa8;
+            --leaf: #6ee7a8;
+            --gold: #ffd27a;
+            color-scheme: dark;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px);
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            overflow: hidden
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none
+        }
+
+        .serif {
+            font-family: "Fraunces", Georgia, serif;
+            font-style: italic
+        }
+
+        #hud {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 16px);
+            left: 18px;
+            display: none;
+            gap: 26px
+        }
+
+        .run #hud,
+        .run #title,
+        .run #bar {
+            display: flex
+        }
+
+        #hud div {
+            display: flex;
+            flex-direction: column
+        }
+
+        #hud small {
+            font-size: 12px;
+            color: var(--dim)
+        }
+
+        #hud b {
+            font-size: 30px;
+            font-weight: 600;
+            letter-spacing: -.5px;
+            font-variant-numeric: tabular-nums
+        }
+
+        #title {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+            display: none;
+            justify-content: center;
+            text-align: center;
+            font-weight: 600;
+            font-size: clamp(15px, 2.4vw, 22px);
+            padding: 0 24px;
+            text-wrap: balance;
+            transition: opacity 1.2s
+        }
+
+        #bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            display: none
+        }
+
+        #bar i {
+            display: block;
+            height: 100%;
+            width: 100%;
+            transform-origin: 0 0;
+            transform: scaleX(0);
+            background: var(--rose)
+        }
+
+        #quote,
+        #fin,
+        #intro {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.6s
+        }
+
+        #quote {
+            justify-content: flex-end;
+            padding-bottom: 16vh;
+            font-size: clamp(19px, 3.4vw, 30px);
+            line-height: 1.4;
+            color: #f6cfdc;
+            text-wrap: balance
+        }
+
+        #fin {
+            background: radial-gradient(ellipse at center, rgba(9, 5, 10, .55), rgba(9, 5, 10, .88))
+        }
+
+        #fin h1 {
+            font-size: clamp(36px, 8vw, 76px);
+            line-height: 1.05;
+            margin: 0 0 14px;
+            font-weight: 600;
+            color: var(--gold);
+            text-wrap: balance
+        }
+
+        #fin p,
+        #intro p {
+            margin: 0 0 26px;
+            max-width: 30ch;
+            font-size: clamp(16px, 2.4vw, 21px);
+            line-height: 1.5;
+            color: var(--ink)
+        }
+
+        #intro {
+            opacity: 1;
+            pointer-events: auto;
+            background: var(--bg);
+            z-index: 5;
+            transition: opacity 1s
+        }
+
+        #intro h1 {
+            font-size: clamp(44px, 12vw, 96px);
+            margin: 0 0 8px;
+            font-weight: 600;
+            color: var(--rose)
+        }
+
+        .on {
+            opacity: 1 !important;
+            pointer-events: auto
+        }
+
+        #quote.on {
+            pointer-events: none
+        }
+
+        button {
+            font: 600 16px "Space Grotesk", system-ui, sans-serif;
+            color: var(--bg);
+            background: var(--rose);
+            border: 0;
+            border-radius: 999px;
+            padding: 14px 30px;
+            cursor: pointer
+        }
+
+        button:hover {
+            background: #ff94b9
+        }
+
+        button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px
+        }
+
+        #intro.gone {
+            opacity: 0;
+            pointer-events: none
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="c" aria-label="A rose made of the words I love you in many languages, slowly blooming"></canvas>
+    <div id="hud">
+        <div><small>days together</small><b id="n1">0</b></div>
+        <div><small>languages</small><b id="n2">0</b></div>
+    </div>
+    <div id="title"></div>
+    <div id="bar"><i id="pg"></i></div>
+    <p id="quote" class="serif"></p>
+    <div id="fin">
+        <h1 class="serif">Happy 3 years, Kuku</h1>
+        <p id="finsub"></p><button id="rep">Watch it again</button>
+    </div>
+    <div id="intro">
+        <h1 class="serif">Kuku,</h1>
+        <p>I made you something. Just watch.</p><button id="go">Open it</button>
+    </div>
+    <script>
+        const CFG = {
+            name: 'Nishtha', start: '2023-12-16', end: '2026-12-16',
+            quote: 'Love has no language, yet every language knows how to say you.'
+        };
+        const LANGS = ["I love you", "Je t’aime", "Te quiero", "Ich liebe dich", "Ti amo", "Eu te amo", "愛してる", "사랑해요", "我爱你", "أحبك", "אני אוהב אותך", "Я тебя люблю", "Σ’ αγαπώ", "Seni seviyorum", "Ik hou van je", "Jag älskar dig", "Jeg elsker deg", "Jeg elsker dig", "Minä rakastan sinua", "Kocham cię", "Miluji tě", "Szeretlek", "Te iubesc", "ฉันรักคุณ", "Anh yêu em", "Aku cinta kamu", "Nakupenda", "Aloha au iā ʻoe", "Aroha ana au ki a koe", "Tá grá agam duit", "Dw i’n dy garu di", "Mahal kita", "دوستت دارم", "Я тебе кохаю", "Mi amas vin", "ខ្ញុំស្រលាញ់អ្នក", "હું તને પ્રેમ કરું છું", "मैं तुमसे प्यार करता हूँ", "माझं तुझ्यावर प्रेम आहे", "আমি তোমাকে ভালোবাসি", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "مجھے تم سے محبت ہے", "म तिमीलाई माया गर्छु", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "Volim te", "Обичам те", "Ég elska þig", "Es tevi mīlu", "Aš tave myliu", "Ma armastan sind", "Të dua", "Mən səni sevirəm", "Ndiyakuthanda", "Ngiyakuthanda", "Ek is lief vir jou", "Ina son ka", "Maite zaitut", "T’estimo"];
+        const NAMES = [CFG.name, 'निष्ठा', CFG.name + ', I love you'];
+        const days = Math.round((new Date(CFG.end) - new Date(CFG.start)) / 864e5);
+        const $ = id => document.getElementById(id);
+        $('title').textContent = 'pov: i said “i love you” in ' + LANGS.length + ' languages, just for you';
+        $('quote').textContent = CFG.quote;
+        $('finsub').textContent = '16 Dec 2023 to 16 Dec 2026. ' + days.toLocaleString() + ' days, and I’d say it again in every language.';
+        const cv = $('c'), g = cv.getContext('2d');
+        const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let W, H, F, DPR;
+        function size() { DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); F = Math.min(W * 2, H * 1.2) }
+        size(); addEventListener('resize', size);
+        const R = Math.random, PI = Math.PI, sm = x => x * x * (3 - 2 * x), cl = (x, a, b) => x < a ? a : x > b ? b : x;
+        const N = W < 700 ? 3600 : 6000, pts = [];
+        const pink = []; for (let i = 0; i < 20; i++) { const s = i / 19; pink.push(`hsl(${335 + s * 12},${88 - s * 12}%,${36 + s * 48}%)`) }
+        const GREENS = ['#2fbf7e', '#4fd69a', '#7cf0b8'];
+        const scat = p => { const a = R() * PI * 2, b = Math.acos(2 * R() - 1), r = 2.5 + R() * 3; p.sx = r * Math.sin(b) * Math.cos(a); p.sy = r * Math.cos(b) * .8; p.sz = r * Math.sin(b) * Math.sin(a) };
+        const word = (p, list, every) => { p.txt = list[(R() * list.length) | 0]; p.rot = (R() - .5) * .7 };
+        for (let i = 0; i < N; i++) {
+            const p = { k: 0, s: Math.sqrt((i + .5) / N), a: i * 2.39996, j: R() - .5 }; p.d = 1.4 + p.s * 6.2 + R() * .8; p.col = pink[(p.s * 19) | 0]; scat(p); p.ca = Math.cos(p.a); p.sa = Math.sin(p.a); p.w1 = Math.sin(p.a * 5 + p.s * 9); p.w2 = Math.sin(p.a * 7 + p.s * 11); p.pw = Math.pow(p.s, .72); p.yb = .95 * Math.cos(p.s * 1.3) + .1; p.yf = .5 * (1 - Math.pow(p.s, 1.4)) - .28 * Math.pow(p.s, 3) + .18;
+            if (i % 14 === 0) { if (i % 9 === 0) { p.txt = NAMES[(R() * 3) | 0]; p.gold = 1 } else p.txt = LANGS[(R() * LANGS.length) | 0]; p.rot = (R() - .5) * .7 } pts.push(p)
+        }
+        for (let i = 0; i < 700; i++) {
+            const u = R(), a = R() * PI * 2, y = -u * 2.7; const p = { k: 1, x: .12 * Math.sin(y * 1.1) + Math.cos(a) * .035, y, z: Math.sin(a) * .035, d: .2 + u * 2.6, col: GREENS[(R() * 3) | 0] }; scat(p);
+            if (i % 19 === 0) { p.txt = LANGS[(R() * LANGS.length) | 0]; p.rot = (R() - .5) * .7; p.leaf = 1 } pts.push(p)
+        }
+        [[-1.15, .6], [-1.75, PI + .5]].forEach(([by, phi], li) => {
+            const bx = .12 * Math.sin(by * 1.1); for (let i = 0; i < 420; i++) {
+                const u = R(), w = R() * 2 - 1, al = u * 1.0, lat = w * .24 * Math.pow(Math.sin(PI * u), .9);
+                const p = { k: 2, x: bx + Math.cos(phi) * al - Math.sin(phi) * lat, y: by + .3 * al - .4 * al * al, z: Math.sin(phi) * al + Math.cos(phi) * lat, d: 2.2 + li + R() * 1.2, col: GREENS[(R() * 3) | 0] }; scat(p); pts.push(p)
+            }
+        });
+        for (let i = 0; i < 260; i++) { const a = R() * PI * 2, p = { k: 3, u: R(), a, ca: Math.cos(a), sa: Math.sin(a), w: .8 + .2 * Math.sin(a * 5), d: 3 + R() * 2, col: GREENS[(R() * 3) | 0] }; scat(p); pts.push(p) }
+        const PAL = pink.concat(GREENS); for (const p of pts) p.ci = PAL.indexOf(p.col);
+        function fpos(p, o) { const r = (.62 + .7 * o) * (.16 + .84 * p.pw) * (1 + .07 * o * p.w1); p.x = p.ca * r; p.z = p.sa * r; p.y = p.yb + (p.yf - p.yb) * o + .05 * o * p.w2 + p.j * .04 }
+        function spos(p, o) { const v = 1 - p.u, r = (.17 + .12 * v + .4 * o * v * v) * p.w; p.x = p.ca * r; p.z = p.sa * r; p.y = .3 - .32 * p.u }
+        const SP = {}, TC = p => p.gold ? '#ffd27a' : p.k ? '#9bf5c7' : '#ffe0ea';
+        function sprite(txt, col) { const k = txt + col; let c = SP[k]; if (c) return c; c = document.createElement('canvas'); const F0 = '600 56px "Space Grotesk",system-ui,sans-serif', m = c.getContext('2d'); m.font = F0; const w = Math.ceil(m.measureText(txt).width) + 10; c.width = w; c.height = 76; m.font = F0; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillStyle = col; m.fillText(txt, w / 2, 40); return SP[k] = c }
+        const DK = [[0, 6.4], [15, 6], [20.5, RM ? 4.6 : 2.2], [24, RM ? 4.6 : 2.4], [28, 6.6], [31, 6.2]], RX = [[0, .1], [8, .25], [15, .55], [20, 1], [24, .9], [28, .2], [31, .18]], LY = [[0, -.9], [8, -.4], [15, 0], [20, .5], [24, .5], [28, -.9], [31, -.9]], OK = [[0, 0], [7, .05], [15, 1]];
+        function kf(t, a) { if (t <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++)if (t <= a[i][0]) { const [t0, v0] = a[i - 1], [t1, v1] = a[i]; return v0 + (v1 - v0) * sm((t - t0) / (t1 - t0)) } return a[a.length - 1][1] }
+        const stars = Array.from({ length: 150 }, () => ({ x: R(), y: R(), r: R() * 1.3 + .3, f: R() * 6 }));
+        let T0 = 0, drag = 0, dn = false, lx = 0;
+        cv.addEventListener('pointerdown', e => { dn = true; lx = e.clientX }); addEventListener('pointerup', () => dn = false);
+        addEventListener('pointermove', e => { if (dn) { drag += (e.clientX - lx) * .008; lx = e.clientX } });
+        function start() { lastO = -1; for (const p of pts) if (p.txt) sprite(p.txt, TC(p)); T0 = performance.now(); drag = 0; document.body.classList.add('run'); $('intro').classList.add('gone'); $('fin').classList.remove('on'); $('quote').classList.remove('on') }
+        $('go').onclick = start; $('rep').onclick = start;
+        const fmt = n => Math.round(n).toLocaleString();
+        let lastO = -1, lastT = 0, ema = 16, skip = 1, adj = 0, c1 = '', c2 = '', tOp = -1;
+        const bufs = PAL.map(() => [[], [], []]), AL = [.4, .62, .85], q = [];
+        function frame(now) {
+            requestAnimationFrame(frame);
+            const dt = now - lastT; lastT = now;
+            if (dt > 0 && dt < 250) { ema += (dt - ema) * .06; if (ema > 22 && skip < 3 && now - adj > 1200) { skip++; adj = now } else if (ema < 12 && skip > 1 && now - adj > 5000) { skip--; adj = now } }
+            g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.fillStyle = '#09050a'; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#ffe6f0'; const tw = Math.sin(now / 700);
+            for (let h = 0; h < 2; h++) { g.globalAlpha = .4 + .25 * (h ? -tw : tw); g.beginPath(); for (let i = h; i < stars.length; i += 2) { const s = stars[i]; g.rect(s.x * W, s.y * H, s.r, s.r) } g.fill() }
+            if (!T0) return;
+            const t = (now - T0) / 1000;
+            const d = kf(t, DK), rx = kf(t, RX), ly = kf(t, LY), o = kf(t, OK), ry = t * .32 + drag;
+            if (o !== lastO) { for (const p of pts) { if (p.k === 0) fpos(p, o); else if (p.k === 3) spos(p, o) } lastO = o }
+            const cr = Math.cos(ry), sr = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), n = pts.length;
+            const ds = cl(F / d * .011, .9, 3.2) * (1 + .3 * (skip - 1)); q.length = 0;
+            for (const b of bufs) { b[0].length = 0; b[1].length = 0; b[2].length = 0 }
+            for (let i = 0; i < n; i++) {
+                const p = pts[i]; let e = (t - p.d) / 2.4; if (e <= 0) continue; e = e > 1 ? 1 : sm(e);
+                if (!p.txt && skip > 1 && i % skip) continue;
+                let x = p.x, y = p.y, z = p.z; if (e < 1) { x = p.sx + (x - p.sx) * e; y = p.sy + (y - p.sy) * e; z = p.sz + (z - p.sz) * e }
+                const x1 = x * cr - z * sr, z1 = x * sr + z * cr, yy = y - ly, zc = yy * sx + z1 * cx + d; if (zc < .4) continue;
+                const sc = F / zc, px = W / 2 + x1 * sc, py = H * .5 - (yy * cx - z1 * sx) * sc; if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
+                const al = e * cl(.95 - (zc - (d - 1.4)) * .3, .2, 1);
+                if (p.txt) { p.px = px; p.py = py; p.sc = sc; p.zc = zc; p.al = al; q.push(p) }
+                else { const b = bufs[p.ci][al > .66 ? 2 : al > .4 ? 1 : 0]; b.push(px, py) }
+            }
+            const hs = ds / 2;
+            for (let c = 0; c < bufs.length; c++)for (let a = 0; a < 3; a++) { const b = bufs[c][a]; if (!b.length) continue; g.globalAlpha = AL[a]; g.fillStyle = PAL[c]; g.beginPath(); for (let j = 0; j < b.length; j += 2)g.rect(b[j] - hs, b[j + 1] - hs, ds, ds); g.fill() }
+            q.sort((a, b) => b.zc - a.zc);
+            for (const p of q) {
+                if (p.al < .03) continue; const fs = cl(p.sc * (p.gold ? .1 : .068), 6, p.gold ? 46 : 30), k = fs / 56 * DPR, c = sprite(p.txt, TC(p)), cs = Math.cos(p.rot) * k, sn = Math.sin(p.rot) * k;
+                g.globalAlpha = Math.min(1, p.al * (p.gold ? 1.1 : .9)); g.setTransform(cs, sn, -sn, cs, p.px * DPR, p.py * DPR); g.drawImage(c, -c.width / 2, -c.height / 2)
+            }
+            g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1;
+            const pr = sm(cl((t - 1) / 11, 0, 1)), a1 = fmt(days * pr), a2 = fmt(LANGS.length * pr);
+            if (a1 !== c1) { c1 = a1; $('n1').textContent = a1 } if (a2 !== c2) { c2 = a2; $('n2').textContent = a2 }
+            $('pg').style.transform = 'scaleX(' + cl(t / 31, 0, 1) + ')';
+            $('quote').classList.toggle('on', t > 24.2 && t < 30.4); $('fin').classList.toggle('on', t >= 30.8);
+            const to = t > 24 ? 0 : 1; if (to !== tOp) { tOp = to; $('title').style.opacity = to }
+        }
+        requestAnimationFrame(frame);
+    </script>
+</body>
+
+</html>
